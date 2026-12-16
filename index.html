@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<title>Terrassen Amsterdam – 2026-12-15</title>
+<title>Terrassen Amsterdam – 2026-12-16</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -26,7 +26,7 @@
 <div id="kaart"></div>
 <div id="paneel">
   <h1>Terrassen in Amsterdam</h1>
-  <div class="klein">Vergunde terrassen, stand 2026-12-15</div>
+  <div class="klein">Vergunde terrassen, stand 2026-12-16</div>
   <div class="groot">137.539 m²</div>
   <div class="klein">2.343 terrassen · gemiddeld 59 m² per terras</div>
   <table><tr><th>Stadsdeel</th><th>Terrassen</th><th>m²</th></tr><tr><td>Zuid</td><td>453</td><td>31.347 m²</td></tr><tr><td>Centrum</td><td>1.023</td><td>28.517 m²</td></tr><tr><td>Oost</td><td>273</td><td>26.955 m²</td></tr><tr><td>West</td><td>270</td><td>13.342 m²</td></tr><tr><td>Noord</td><td>113</td><td>12.746 m²</td></tr><tr><td>Nieuw-West</td><td>120</td><td>10.346 m²</td></tr><tr><td>Zuidoost</td><td>61</td><td>7.462 m²</td></tr><tr><td>Westpoort</td><td>8</td><td>3.876 m²</td></tr><tr><td>Weesp</td><td>21</td><td>2.720 m²</td></tr><tr><td>Onbekend</td><td>1</td><td>227 m²</td></tr></table>
@@ -60,7 +60,11 @@ const wijken = L.geoJSON(WIJKEN, {
   onEachFeature: (f, laag) => {
     const p = f.properties;
     laag.bindTooltip(`<b>${esc(p.w)}</b> (${esc(p.sd)})<br>${nl(p.m)} m² terras<br>${p.n} terrassen`, { sticky: true });
-    laag.on('mouseover', () => laag.setStyle({ color: '#1f1f1f', weight: 2 }));
+    laag.on('mouseover', () => {
+      laag.setStyle({ color: '#1f1f1f', weight: 2 });
+      laag.bringToFront();   // zodat de randen van buurwijken het kader niet bedekken
+      if (kaart.hasLayer(terrassen)) terrassen.bringToFront();
+    });
     laag.on('mouseout', () => wijken.resetStyle(laag));
   }
 }).addTo(kaart);
